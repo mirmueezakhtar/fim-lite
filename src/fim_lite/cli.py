@@ -10,7 +10,7 @@ import sys
 import time
 
 from . import __version__
-from .core import (FimError, ScanOptions, SignatureError, build_baseline, compare, load_baseline, load_key,
+from .core import (DEFAULT_CRITICAL, FimError, ScanOptions, SignatureError, build_baseline, compare, load_baseline, load_key,
                    save_baseline, scan, sign)
 from .output import render_json_lines, render_text, send_syslog, syslog_line
 
@@ -47,6 +47,8 @@ def build_parser() -> argparse.ArgumentParser:
         c.add_argument("--syslog", metavar="URL", help="also send events to a syslog server, e.g. udp://10.0.0.5:514")
         c.add_argument("--critical", action="append", default=[], metavar="GLOB",
                        help="paths that are always high severity, e.g. /etc/passwd (repeatable)")
+        c.add_argument("--no-default-critical", action="store_true",
+                       help="don't treat the built-in list (passwd, sudoers, cron, ssh, ...) as high severity")
         c.add_argument("--require-signature", action="store_true", help="refuse unsigned baselines")
         c.add_argument("--include-mtime-only", action="store_true", help="also report files where only mtime changed")
         _key_args(c)
@@ -166,6 +168,8 @@ def cmd_verify(args) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.cmd in ("check", "watch") and not args.no_default_critical:
+        args.critical = args.critical + DEFAULT_CRITICAL
     try:
         return {"keygen": cmd_keygen, "init": cmd_init, "check": cmd_check,
                 "watch": cmd_watch, "verify": cmd_verify}[args.cmd](args)

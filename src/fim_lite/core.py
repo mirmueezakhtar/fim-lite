@@ -259,6 +259,15 @@ def compare(old: dict[str, dict], new: dict[str, dict], ignore_mtime_only: bool 
     return changes
 
 
+# Files attackers usually touch for persistence or privilege escalation.
+DEFAULT_CRITICAL = [
+    "/etc/passwd", "/etc/shadow", "/etc/group", "/etc/gshadow", "/etc/sudoers", "/etc/sudoers.d/*",
+    "/etc/ssh/*", "*/.ssh/authorized_keys", "/etc/crontab", "/etc/cron*", "/var/spool/cron/*",
+    "/etc/systemd/system/*", "/etc/ld.so.preload", "/etc/pam.d/*", "/etc/hosts",
+    "*/.bashrc", "*/.profile", "C:\\Windows\\System32\\drivers\\etc\\hosts",
+]
+
+
 def severity(change: Change, critical: list[str]) -> str:
     if critical and _matches(change.path.lstrip("/"), critical) or any(
             fnmatch.fnmatch(change.path, p) for p in critical):
