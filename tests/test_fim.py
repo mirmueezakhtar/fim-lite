@@ -18,9 +18,9 @@ def tree(tmp_path):
     root = tmp_path / "etc"
     (root / "ssh").mkdir(parents=True)
     (root / "logs").mkdir()
-    (root / "passwd").write_text("root:x:0:0\n")
-    (root / "ssh" / "sshd_config").write_text("PermitRootLogin no\n")
-    (root / "logs" / "app.log").write_text("hello\n")
+    (root / "passwd").write_bytes(b"root:x:0:0\n")
+    (root / "ssh" / "sshd_config").write_bytes(b"PermitRootLogin no\n")
+    (root / "logs" / "app.log").write_bytes(b"hello\n")
     return root
 
 
@@ -46,9 +46,9 @@ def test_missing_root_is_a_warning(tmp_path):
 
 def test_compare_detects_all_change_types(tree):
     before, _ = scan([str(tree)])
-    (tree / "ssh" / "sshd_config").write_text("PermitRootLogin yes\n")
+    (tree / "ssh" / "sshd_config").write_bytes(b"PermitRootLogin yes\n")
     (tree / "logs" / "app.log").unlink()
-    (tree / "evil").write_text("x")
+    (tree / "evil").write_bytes(b"x")
     after, _ = scan([str(tree)])
     events = {(c.event, os.path.basename(c.path)) for c in compare(before, after)}
     assert events == {("modified", "sshd_config"), ("deleted", "app.log"), ("added", "evil")}
@@ -123,7 +123,7 @@ def test_signed_baseline_needs_key(tree, tmp_path):
 
 def test_short_key_file_rejected(tmp_path, monkeypatch):
     k = tmp_path / "k"
-    k.write_text("short")
+    k.write_bytes(b"short")
     with pytest.raises(FimError, match="too short"):
         load_key(str(k))
     monkeypatch.setenv("FIM_LITE_KEY", "from-env")
@@ -150,7 +150,7 @@ def test_cli_full_flow(tree, tmp_path, capsys):
     assert main(["keygen", str(key)]) == 2  # never overwrite a key
     assert main(["init", str(tree), "-b", str(base), "--key-file", str(key), "--exclude", "logs/"]) == 0
     assert main(["check", "-b", str(base), "--key-file", str(key)]) == 0
-    (tree / "passwd").write_text("root:x:0:0\nhacker:x:0:0\n")
+    (tree / "passwd").write_bytes(b"root:x:0:0\nhacker:x:0:0\n")
     capsys.readouterr()
     assert main(["check", "-b", str(base), "--key-file", str(key), "-o", str(events), "--critical", "*/passwd"]) == 1
     assert "MODIFIED [high  ]" in capsys.readouterr().out
@@ -163,7 +163,7 @@ def test_cli_full_flow(tree, tmp_path, capsys):
 
 def test_cli_tampered_baseline_exit_code(tree, tmp_path, capsys):
     key = tmp_path / "key"
-    key.write_text("k" * 32)
+    key.write_bytes(b"k" * 32)
     base = tmp_path / "base.json"
     main(["init", str(tree), "-b", str(base), "--key-file", str(key)])
     data = json.loads(base.read_text())
@@ -176,7 +176,7 @@ def test_cli_tampered_baseline_exit_code(tree, tmp_path, capsys):
 def test_cli_watch_reports_each_change_once(tree, tmp_path, capsys):
     base = tmp_path / "base.json"
     main(["init", str(tree), "-b", str(base)])
-    (tree / "new").write_text("x")
+    (tree / "new").write_bytes(b"x")
     capsys.readouterr()
     assert main(["watch", "-b", str(base), "-i", "0", "--count", "2", "-f", "json"]) == 0
     out = [line for line in capsys.readouterr().out.splitlines() if line.startswith("{")]
