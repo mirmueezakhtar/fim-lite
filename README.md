@@ -12,7 +12,7 @@ In my SOC lab work with Wazuh and ELK I wanted FIM on a few boxes where running 
 
 1. A baseline an attacker can't quietly rewrite. If someone edits a file and then updates the baseline to match, the HMAC check fails and you get exit code 3 and an `ALERT`.
 2. Output that a SIEM can read without a custom decoder.
-3. Something I could read fully in one sitting. The core is about 300 lines.
+3. Something I could read fully in one sitting. The whole tool is under 600 lines.
 
 ## Install
 
