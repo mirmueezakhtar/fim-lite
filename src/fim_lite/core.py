@@ -120,6 +120,11 @@ def scan(roots: list[str], opts: ScanOptions | None = None) -> tuple[dict[str, d
             for dirpath, dirnames, filenames in os.walk(root_abs, followlinks=opts.follow_symlinks,
                                                         onerror=lambda e: warnings.append(f"cannot list {e.filename}: {e.strerror}")):
                 rel_dir = os.path.relpath(dirpath, root_abs)
+                if not opts.follow_symlinks:
+                    # os.walk lists links to folders as folders; track them as links instead
+                    for d in [d for d in dirnames if os.path.islink(os.path.join(dirpath, d))]:
+                        dirnames.remove(d)
+                        filenames.append(d)
                 # prune excluded folders early so big trees like node_modules aren't walked
                 dirnames[:] = sorted(d for d in dirnames
                                      if not _matches(os.path.normpath(os.path.join(rel_dir, d)), opts.exclude))
