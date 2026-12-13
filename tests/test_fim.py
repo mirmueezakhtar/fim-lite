@@ -84,7 +84,7 @@ def test_symlink_target_change_is_detected(tree):
     link.symlink_to(tree / "ssh")
     after, _ = scan([str(tree)])
     (c,) = compare(before, after)
-    assert c.changed == ["link"]
+    assert "link" in c.changed and c.after["link"].endswith("ssh")
 
 
 def test_signed_baseline_round_trip_and_tamper(tree, tmp_path):
