@@ -1,0 +1,38 @@
+<!-- Put in /var/ossec/etc/rules/local_rules.xml on the manager. IDs 100500-100504 are free in a default install. -->
+<group name="fim_lite,syscheck,">
+
+  <rule id="100500" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="program">fim-lite</field>
+    <description>fim-lite event</description>
+  </rule>
+
+  <rule id="100501" level="5">
+    <if_sid>100500</if_sid>
+    <field name="fim_lite.event">added</field>
+    <description>fim-lite: file added $(fim_lite.path)</description>
+  </rule>
+
+  <rule id="100502" level="7">
+    <if_sid>100500</if_sid>
+    <field name="fim_lite.event">modified</field>
+    <description>fim-lite: file modified $(fim_lite.path)</description>
+  </rule>
+
+  <rule id="100503" level="7">
+    <if_sid>100500</if_sid>
+    <field name="fim_lite.event">deleted</field>
+    <description>fim-lite: file deleted $(fim_lite.path)</description>
+  </rule>
+
+  <rule id="100504" level="12">
+    <if_sid>100501,100502,100503</if_sid>
+    <field name="fim_lite.severity">high</field>
+    <description>fim-lite: critical file changed $(fim_lite.path)</description>
+    <mitre>
+      <id>T1543</id>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+</group>

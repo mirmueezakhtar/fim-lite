@@ -1,0 +1,12 @@
+# filebeat.inputs entry for Elasticsearch / ELK
+- type: filestream
+  id: fim-lite
+  paths:
+    - /var/log/fim-lite/events.json
+  parsers:
+    - ndjson:
+        target: ""
+        overwrite_keys: true
+  fields:
+    event.module: fim-lite
+  fields_under_root: true

@@ -1,0 +1,15 @@
+[Unit]
+Description=fim-lite file integrity check
+After=local-fs.target
+
+[Service]
+Type=oneshot
+# exit code 1 just means "changes found", don't mark the unit as failed for it
+SuccessExitStatus=0 1
+ExecStart=/usr/local/bin/fim-lite check \
+    --baseline /var/lib/fim-lite/baseline.json \
+    --key-file /etc/fim-lite/key \
+    --require-signature \
+    --format json --output /var/log/fim-lite/events.json
+Nice=10
+IOSchedulingClass=idle

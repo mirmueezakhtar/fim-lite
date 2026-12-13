@@ -1,0 +1,5 @@
+<!-- Add inside <ossec_config> on the agent. Wazuh decodes each line as JSON. -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/fim-lite/events.json</location>
+</localfile>
